@@ -28,3 +28,16 @@ test('grounds a tide answer with rules and NIWA data', async () => {
 test('removes URLs and limits spoken answers', () => {
   assert.equal(spokenAnswer('See [this](https://example.test) now at https://example.test please', 4), 'See this now at.');
 });
+
+test('tide follow-ups retain the previous topic', () => {
+  assert.equal(routeQuery('What about tomorrow?', [{ role: 'user', content: 'What are the tides?' }]), 'tides');
+  assert.equal(routeQuery('What is the latest news?', [{ role: 'user', content: 'What are the tides?' }]), 'web');
+});
+
+test('overall deadline bounds slow upstream operations', async () => {
+  await assert.rejects(answerQuestion('hello', [], {
+    env: { ALEXA_REQUEST_BUDGET_MS: '100' },
+    loadRules: async () => new Promise(() => {}),
+    searchBrave: async () => []
+  }), error => error.code === 'TIMEOUT');
+});

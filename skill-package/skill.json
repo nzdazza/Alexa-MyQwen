@@ -3,30 +3,30 @@
     "publishingInformation": {
       "locales": {
         "en-AU": {
-          "name": "Qwen Private",
+          "name": "My Assistant",
           "summary": "Private voice access to a self-hosted Qwen model.",
           "description": "For personal development use. Forwards spoken questions to a configured LiteLLM endpoint.",
           "examplePhrases": [
-            "Alexa, open my Qwen",
-            "Alexa, ask my Qwen to explain black holes",
-            "Alexa, ask my Qwen what are the tides today"
+            "Alexa, open my assistant",
+            "Alexa, ask my assistant to explain black holes",
+            "Alexa, ask my assistant what are the tides today"
           ]
         },
         "en-US": {
-          "name": "Qwen Private",
+          "name": "My Assistant",
           "summary": "Private voice access to a self-hosted Qwen model.",
           "description": "For personal development use. Forwards spoken questions to a configured LiteLLM endpoint.",
           "examplePhrases": [
-            "Alexa, open my Qwen",
-            "Alexa, ask my Qwen to explain black holes",
-            "Alexa, ask my Qwen what are the tides today"
+            "Alexa, open my assistant",
+            "Alexa, ask my assistant to explain black holes",
+            "Alexa, ask my assistant what are the tides today"
           ]
         }
       },
       "isAvailableWorldwide": false,
       "distributionCountries": ["NZ", "AU", "US"],
       "distributionMode": "PUBLIC",
-      "testingInstructions": "Say 'Alexa, open my Qwen', then ask a general question or ask for today's tides.",
+      "testingInstructions": "Say 'Alexa, open my assistant', then ask a general question or ask for today's tides.",
       "category": "KNOWLEDGE_AND_TRIVIA"
     },
     "apis": { "custom": {} },

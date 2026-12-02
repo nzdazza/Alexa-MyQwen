@@ -1,6 +1,6 @@
-# Alexa Qwen private skill
+# My Assistant Alexa skill
 
-A private Alexa custom skill invoked with **“Alexa, open Qwen”**. Spoken questions are forwarded to an OpenAI-compatible LiteLLM `/v1/chat/completions` endpoint, suitable for a self-hosted Qwen model.
+A personal Alexa custom skill invoked with **"Alexa, open my assistant"**. Spoken questions are grounded with Brave Search or NIWA tides and forwarded to an OpenAI-compatible chat completions endpoint, including LiteLLM or OpenRouter.
 
 ## What is included
 
@@ -68,8 +68,8 @@ Alexa invocation names are subject to Amazon's model validation. “Qwen” may 
 
 ## Usage
 
-- "Alexa, open my Qwen"
-- "Alexa, ask my Qwen to explain why the sky is blue"
+- "Alexa, open my assistant"
+- "Alexa, ask my assistant to explain why the sky is blue"
 - During the same open session: “What about at sunset?”
 
 Alexa sessions are short-lived. Context is retained only in the current session and is capped by `MAX_HISTORY_TURNS`; it is not stored after the session ends.

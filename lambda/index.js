@@ -11,14 +11,19 @@ const { compactHistory } = require('./litellm');
 const { answerQuestion } = require('./orchestrator');
 const { loadRules } = require('./rules');
 
+function escapeSpeech(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
 const LaunchRequestHandler = {
   canHandle(input) {
     return Alexa.getRequestType(input.requestEnvelope) === 'LaunchRequest';
   },
   handle(input) {
     return input.responseBuilder
-      .speak('Qwen is ready. What would you like to ask?')
-      .reprompt('What would you like to ask Qwen?')
+      .speak('My Assistant is ready. What would you like to ask?')
+      .reprompt('What would you like to ask?')
       .getResponse();
   }
 };
@@ -42,7 +47,7 @@ const AskQwenIntentHandler = {
       attributes.history = compactHistory([...history, { role: 'user', content: query }, { role: 'assistant', content: answer }], Number.parseInt(process.env.MAX_HISTORY_TURNS || '4', 10));
       input.attributesManager.setSessionAttributes(attributes);
       console.info('LiteLLM request succeeded', { latencyMs: Date.now() - startedAt });
-      return input.responseBuilder.speak(answer).reprompt('You can ask another question.').getResponse();
+      return input.responseBuilder.speak(escapeSpeech(answer)).reprompt('You can ask another question.').getResponse();
     } catch (error) {
       console.error('LiteLLM request failed', { code: error.code || 'UNKNOWN', latencyMs: Date.now() - startedAt });
       const message = error.code === 'TIMEOUT'
@@ -80,8 +85,8 @@ const HelpIntentHandler = {
 
 const StopIntentHandler = {
   canHandle(input) {
-    const name = Alexa.getIntentName(input.requestEnvelope);
-    return Alexa.getRequestType(input.requestEnvelope) === 'IntentRequest' && ['AMAZON.CancelIntent', 'AMAZON.StopIntent'].includes(name);
+    return Alexa.getRequestType(input.requestEnvelope) === 'IntentRequest' &&
+      ['AMAZON.CancelIntent', 'AMAZON.StopIntent', 'AMAZON.NavigateHomeIntent'].includes(Alexa.getIntentName(input.requestEnvelope));
   },
   handle(input) {
     return input.responseBuilder.speak('Goodbye.').withShouldEndSession(true).getResponse();
@@ -93,7 +98,7 @@ const FallbackIntentHandler = {
     return Alexa.getRequestType(input.requestEnvelope) === 'IntentRequest' && Alexa.getIntentName(input.requestEnvelope) === 'AMAZON.FallbackIntent';
   },
   handle(input) {
-    return input.responseBuilder.speak('I did not catch that. Try saying, ask Qwen followed by your question.').reprompt('What would you like to ask?').getResponse();
+    return input.responseBuilder.speak('I did not catch that. Try saying, tell me, followed by your question.').reprompt('What would you like to ask?').getResponse();
   }
 };
 
