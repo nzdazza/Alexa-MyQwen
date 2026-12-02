@@ -1,8 +1,8 @@
 'use strict';
 
 const DEFAULT_SYSTEM_PROMPT =
-  'You are Qwen speaking through an Alexa device. Answer clearly and concisely. ' +
-  'Use plain spoken language, avoid markdown, URLs, and long lists.';
+  'You are My Assistant speaking through Alexa. Answer directly in at most 100 words. ' +
+  'Use supplied live data, plain spoken language, and no markdown, URLs, or reasoning narration.';
 
 function positiveInt(value, fallback) {
   const parsed = Number.parseInt(value, 10);
@@ -52,22 +52,29 @@ async function askLiteLLM(query, history = [], options = {}) {
           content: [config.systemPrompt, options.extraSystemPrompt].filter(Boolean).join('\n\n')
         }, ...prior, { role: 'user', content: query }],
         temperature: 0.4,
-        max_tokens: 500
+        max_tokens: config.maxTokens || 1024,
+        ...(new URL(config.baseUrl).hostname === 'openrouter.ai'
+          ? { reasoning: { enabled: false }, provider: { sort: 'latency' } } : {})
       }),
       signal: controller.signal
     });
     if (!response.ok) {
       const error = new Error(`LiteLLM returned HTTP ${response.status}`);
       error.code = 'UPSTREAM_ERROR';
+      error.status = response.status;
       throw error;
     }
     const data = await response.json();
     const answer = data?.choices?.[0]?.message?.content?.trim();
     if (!answer) {
+      console.warn('Model returned no answer text', { model: data.model || config.model,
+        finishReason: data?.choices?.[0]?.finish_reason,
+        completionTokens: data?.usage?.completion_tokens });
       const error = new Error('LiteLLM returned an empty response');
       error.code = 'EMPTY_RESPONSE';
       throw error;
     }
+    console.info('Model answer received', { model: data.model || config.model });
     return answer.slice(0, config.maxResponseChars);
   } catch (error) {
     if (error.name === 'AbortError') {

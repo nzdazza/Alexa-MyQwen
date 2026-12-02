@@ -4,9 +4,9 @@
 // Developer Console Code editor. Do not copy real credentials back to the
 // public GitHub repository.
 module.exports = {
-  LITELLM_BASE_URL: '',
+  LITELLM_BASE_URL: 'https://openrouter.ai/api/v1',
   LITELLM_API_KEY: '',
-  LITELLM_MODEL: 'qwen2.5',
+  LITELLM_MODEL: 'deepseek/deepseek-v4.1-flash',
   BRAVE_SEARCH_API_KEY: '',
   NIWA_API_KEY: '',
   DEFAULT_LOCATION_NAME: 'Cape Kidnappers',

@@ -32,3 +32,15 @@ test('validates required environment variables', () => {
   assert.throws(() => configFromEnv({ LITELLM_BASE_URL: 'https://x' }), /LITELLM_API_KEY/);
 });
 
+test('OpenRouter requests disable reasoning and prefer low latency', async () => {
+  let body;
+  await askLiteLLM('tides', [], { config: { ...config, baseUrl: 'https://openrouter.ai/api/v1', model: 'deepseek/deepseek-v4.1-flash' },
+    fetchImpl: async (_url, options) => {
+      body = JSON.parse(options.body);
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'High tide at noon.' } }] }) };
+    } });
+  assert.equal(body.reasoning.enabled, false);
+  assert.equal(body.provider.sort, 'latency');
+  assert.equal(body.max_tokens, 1024);
+});
+

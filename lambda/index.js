@@ -49,7 +49,7 @@ const AskQwenIntentHandler = {
       console.info('LiteLLM request succeeded', { latencyMs: Date.now() - startedAt });
       return input.responseBuilder.speak(escapeSpeech(answer)).reprompt('You can ask another question.').getResponse();
     } catch (error) {
-      console.error('LiteLLM request failed', { code: error.code || 'UNKNOWN', latencyMs: Date.now() - startedAt });
+      console.error('LiteLLM request failed', { code: error.code || 'UNKNOWN', status: error.status, latencyMs: Date.now() - startedAt });
       const message = error.code === 'TIMEOUT'
         ? 'Qwen is taking too long to respond. Please try again.'
         : 'I could not reach Qwen just now. Please try again in a moment.';
